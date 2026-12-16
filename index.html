@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Immigration Client Profile Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --navy:#0b1f3a; --navy-2:#12294d; --ink:#16233a; --muted:#5b6b84; --faint:#8a97ad;
+        --bg:#edf1f7; --card:#ffffff; --line:#dde4ef; --accent:#0e9f8a; --accent-dark:#0a7d6c;
+        --accent-soft:#e2f4f0; --red:#d64545; --red-soft:#fdecec; --amber:#b97a0c; --amber-soft:#fdf3e0;
+        --green:#1d8a56; --green-soft:#e5f4ec; --radius:16px;
+        --shadow:0 1px 2px rgba(11,31,58,.05),0 8px 24px -12px rgba(11,31,58,.14);
+      }
+      *{box-sizing:border-box}
+      html{-webkit-text-size-adjust:100%}
+      body{margin:0;font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+      button{font:inherit;cursor:pointer;min-height:40px}
+      h1,h2,h3{margin:0;line-height:1.2}
+      .num{font-variant-numeric:tabular-nums}
+
+      /* ---------- shell ---------- */
+      .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+      .shell>*{min-width:0}
+      .side{background:linear-gradient(180deg,var(--navy),var(--navy-2));color:#c9d6ea;padding:22px 16px;display:flex;flex-direction:column;gap:22px}
+      .brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:17px;letter-spacing:-.01em}
+      .brand .mark{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:none}
+      .brand small{display:block;font-size:11px;font-weight:600;color:#8fa5c4;letter-spacing:.04em}
+      .side h4{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7e93b5;font-weight:700}
+      .client-chip{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;color:#fff}
+      .client-chip .who{font-weight:700;font-size:14px}
+      .client-chip .what{font-size:12px;color:#a9bcd8}
+      .client-chip .dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:#f0b429;flex:none}
+      .side .ghost{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;color:#93a8c6;font-size:14px}
+      .side .note{margin-top:auto;font-size:12px;color:#7e93b5;border-top:1px solid rgba(255,255,255,.12);padding-top:14px}
+      .avatar{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;flex:none}
+      .avatar.dim{background:#33507e;color:#b9cbe4}
+
+      .main{padding:22px clamp(16px,3vw,36px) 48px;max-width:1180px;width:100%;margin:0 auto}
+      .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+      .sample-badge{display:inline-flex;align-items:center;gap:7px;background:var(--amber-soft);color:var(--amber);border:1px solid #f0dcb4;font-weight:800;font-size:12px;letter-spacing:.08em;padding:7px 12px;border-radius:999px}
+      .sample-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber)}
+      .tabs{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+      .tabs button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:700;color:var(--muted);font-size:14px;display:inline-flex;align-items:center;gap:7px}
+      .tabs button[aria-selected="true"]{background:var(--navy);color:#fff}
+      .tabs .count{background:var(--red);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}
+      .tabs button[aria-selected="true"] .count{background:var(--red)}
+
+      .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+      .step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;box-shadow:var(--shadow)}
+      .step .n{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);font-weight:800;display:grid;place-items:center;flex:none;font-size:14px}
+      .step b{display:block;font-size:14px}
+      .step span{font-size:13px;color:var(--muted)}
+
+      .view{display:none}
+      .view.active{display:block;animation:fade .25s ease}
+      @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+      @media (prefers-reduced-motion:reduce){.view.active{animation:none}}
+
+      .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+      .card h3{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+      .card h3 .tag{margin-left:auto}
+      .tag{font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+      .tag.sample{background:var(--amber-soft);color:var(--amber)}
+      .grid{display:grid;gap:16px}
+      .grid.cols-2{grid-template-columns:1fr 1fr}
+      .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+      .mt{margin-top:16px}
+
+      /* ---------- profile hero ---------- */
+      .hero{background:linear-gradient(120deg,var(--navy) 0%,var(--navy-2) 70%);color:#fff;border-radius:20px;padding:26px;box-shadow:var(--shadow);display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+      .hero .avatar{width:72px;height:72px;font-size:26px;background:var(--accent)}
+      .hero h1{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-.02em}
+      .hero .sub{color:#a9bcd8;font-size:14px;margin-top:4px}
+      .hero .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+      .hero .chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+      .hero .chip.warn{background:rgba(240,180,41,.16);border-color:rgba(240,180,41,.45);color:#ffd97a}
+      .readiness{margin-left:auto;text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 20px;min-width:168px}
+      .ring{position:relative;width:92px;height:92px;margin:0 auto}
+      .ring svg{transform:rotate(-90deg)}
+      .ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:800}
+      .readiness p{margin:8px 0 0;font-size:13px;color:#c9d6ea;font-weight:600}
+      .readiness p b{color:#ffd97a}
+
+      .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px}
+      .kv dt{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+      .kv dd{margin:2px 0 0;font-weight:700;font-size:15px}
+      .kv dd small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+      dl{margin:0}
+
+      table{width:100%;border-collapse:collapse;font-size:14px}
+      th{text-align:left;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);padding:0 10px 8px 0;font-weight:700}
+      td{padding:9px 10px 9px 0;border-top:1px solid var(--line);vertical-align:top}
+      td:last-child,th:last-child{padding-right:0}
+      .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+      .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+      .pill.ok{background:var(--green-soft);color:var(--green)}
+      .pill.bad{background:var(--red-soft);color:var(--red)}
+      .pill.warn{background:var(--amber-soft);color:var(--amber)}
+      .pill.grey{background:#edf1f7;color:var(--muted)}
+      .mono{font-variant-numeric:tabular-nums}
+      .strike{color:var(--red);font-weight:800}
+
+      .family{display:grid;gap:10px}
+      .fam{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+      .fam .avatar{width:36px;height:36px;font-size:13px;background:var(--navy-2)}
+      .fam b{font-size:14px;display:block}
+      .fam span{font-size:13px;color:var(--muted)}
+      .fam .rel{margin-left:auto;font-size:12px;font-weight:800;color:var(--accent-dark);background:var(--accent-soft);padding:3px 10px;border-radius:999px;white-space:nowrap}
+
+      /* timeline */
+      .tl{margin-top:6px}
+      .tl-row{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center;padding:7px 0}
+      .tl-row .lbl{font-size:13px;font-weight:700;text-align:right}
+      .tl-row .lbl small{display:block;font-weight:500;color:var(--muted)}
+      .tl-track{position:relative;height:26px;background:#f2f5fa;border-radius:8px}
+      .tl-bar{position:absolute;top:3px;bottom:3px;border-radius:6px;background:var(--navy-2);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+      .tl-bar.edu{background:#3d639c}
+      .tl-bar.work{background:var(--accent)}
+      .tl-bar.gap{background:repeating-linear-gradient(45deg,#f6c453 0 8px,#eeb63a 8px 16px);color:#5c3d02}
+      .tl-years{display:grid;grid-template-columns:190px 1fr;gap:14px;margin-top:6px}
+      .tl-years .scale{position:relative;height:16px;font-size:11px;color:var(--faint);font-weight:700}
+      .tl-years .scale span{position:absolute;transform:translateX(-50%)}
+      .tl-note{margin-top:12px;background:var(--amber-soft);border:1px solid #f0dcb4;color:#7a5206;border-radius:12px;padding:12px 14px;font-size:14px}
+      .tl-note b{color:#5c3d02}
+
+      .funds{display:grid;gap:12px}
+      .fund{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+      .fund b{font-size:14px;display:block}
+      .fund span{font-size:13px;color:var(--muted)}
+      .fund .amt{font-weight:800;font-size:16px;text-align:right;white-space:nowrap}
+      .fund .amt small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+
+      .bands{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+      .band{background:#f2f5fa;border-radius:12px;padding:12px 6px}
+      .band .score{font-size:22px;font-weight:800}
+      .band .name{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+      .ielts-meta{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap}
+      .ielts-meta .overall{font-size:15px;font-weight:700}
+      .ielts-meta .overall b{font-size:20px}
+
+      /* ---------- upload view ---------- */
+      .link-card{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+      .link-card b{font-size:15px;display:block}
+      .link-card span{font-size:13px;color:#a9bcd8}
+      .link-box{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:6px 6px 6px 14px}
+      .link-box code{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#dbe7f7}
+      .btn{border:0;border-radius:10px;padding:9px 16px;font-weight:800;font-size:14px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+      .btn:hover{background:var(--accent-dark)}
+      .btn.secondary{background:#fff;color:var(--navy);border:1px solid var(--line)}
+      .btn.secondary:hover{background:#f2f5fa}
+      .btn.small{padding:7px 13px;font-size:13px;min-height:38px}
+      .btn:disabled{opacity:.55;cursor:default}
+
+      .upload-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+      .progress-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+      .progress-head b{font-size:15px}
+      .progress-head span{font-size:13px;color:var(--muted);font-weight:600}
+      .bar{height:10px;background:#e6ecf4;border-radius:999px;overflow:hidden;margin-bottom:16px}
+      .bar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .6s ease}
+      .doc-list{display:grid;gap:10px}
+      .doc{display:flex;gap:13px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;color:var(--ink)}
+      .doc:hover{border-color:#c3d0e2}
+      .doc.selected{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+      .doc .ic{width:42px;height:42px;border-radius:11px;background:#eef3fa;color:var(--navy-2);display:grid;place-items:center;flex:none}
+      .doc.flagged .ic{background:var(--red-soft);color:var(--red)}
+      .doc.missing .ic{background:var(--amber-soft);color:var(--amber)}
+      .doc.verified .ic{background:var(--green-soft);color:var(--green)}
+      .doc b{font-size:14.5px;display:block}
+      .doc .meta{font-size:13px;color:var(--muted)}
+      .doc .right{margin-left:auto;text-align:right;flex:none}
+
+      .reader{position:sticky;top:18px}
+      .reader .scan-stage{background:var(--navy);border-radius:14px;color:#dbe7f7;padding:18px;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+      .reader .scan-stage .doc-name{font-weight:800;color:#fff;font-size:16px}
+      .scan-lines{display:grid;gap:7px}
+      .scan-lines i{display:block;height:9px;border-radius:5px;background:rgba(255,255,255,.16)}
+      .scanning .scan-lines i{background:linear-gradient(90deg,rgba(255,255,255,.14) 40%,rgba(14,159,138,.85) 50%,rgba(255,255,255,.14) 60%);background-size:200% 100%;animation:sweep 1s linear infinite}
+      @keyframes sweep{from{background-position:120% 0}to{background-position:-80% 0}}
+      .scan-status{font-size:13.5px;font-weight:700;color:#9fd8cd;min-height:20px}
+      .extract{margin-top:16px}
+      .extract h4{margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+      .extract table td:first-child{color:var(--muted);font-weight:600;width:42%}
+      .verdict{margin-top:16px;border-radius:12px;padding:14px;font-size:14px}
+      .verdict.ok{background:var(--green-soft);color:#145c39}
+      .verdict.bad{background:var(--red-soft);color:#7c2323}
+      .verdict.warn{background:var(--amber-soft);color:#7a5206}
+      .verdict b{display:block;margin-bottom:3px}
+      .reader .actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+      /* ---------- flags ---------- */
+      .flags-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+      .flags-head h2{font-size:22px;font-weight:800;letter-spacing:-.01em}
+      .flags-head p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:620px}
+      .decides{background:var(--accent-soft);color:var(--accent-dark);border:1px solid #bfe6dd;border-radius:12px;padding:12px 16px;font-weight:700;font-size:14px;max-width:340px}
+      .flag{display:flex;gap:16px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:12px}
+      .flag.reviewed{opacity:.62}
+      .sev{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px}
+      .sev.high{background:var(--red-soft);color:var(--red)}
+      .sev.med{background:var(--amber-soft);color:var(--amber)}
+      .flag h3{font-size:16px;font-weight:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+      .flag p{margin:6px 0 0;color:var(--muted);font-size:14px}
+      .flag .action{margin-top:10px;background:#f2f5fa;border-radius:10px;padding:10px 13px;font-size:14px}
+      .flag .action b{color:var(--navy)}
+      .flag .src{margin-top:9px;font-size:12.5px;color:var(--faint);font-weight:600}
+      .flag .flag-actions{margin-left:auto;display:flex;flex-direction:column;gap:8px;flex:none}
+
+      .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--navy);color:#fff;font-weight:700;font-size:14px;padding:13px 20px;border-radius:999px;box-shadow:0 16px 40px -10px rgba(11,31,58,.5);opacity:0;transition:all .35s ease;z-index:50;max-width:calc(100vw - 32px);text-align:center}
+      .toast.show{transform:translate(-50%,0);opacity:1}
+      footer{margin-top:28px;text-align:center;color:var(--faint);font-size:13px}
+
+      @media (max-width:920px){
+        .shell{grid-template-columns:minmax(0,1fr)}
+        .tl-bar{font-size:10px;padding:0 4px}
+        .tl-bar.gap{overflow:visible;justify-content:center}
+        table{font-size:13px}
+        .side{flex-direction:row;align-items:center;padding:14px 16px;gap:14px}
+        .side .clients,.side .note{display:none}
+        .brand{font-size:16px}
+        .grid.cols-2,.grid.cols-3,.upload-grid{grid-template-columns:1fr}
+        .reader{position:static}
+        .steps{grid-template-columns:1fr}
+        .readiness{margin-left:0;width:100%}
+        .tl-row,.tl-years{grid-template-columns:104px 1fr;gap:10px}
+        .tl-row .lbl{font-size:12px}
+        .flag{flex-wrap:wrap}
+        .flag .flag-actions{margin-left:60px;flex-direction:row;flex-wrap:wrap}
+        .tabs{width:100%}
+        .tabs button{flex:1;justify-content:center;padding:8px 6px;font-size:13.5px}
+        .kv{grid-template-columns:1fr 1fr}
+      }
+      @media (max-width:480px){
+        .kv{grid-template-columns:1fr}
+        .hero{padding:20px}
+        .doc .right .pill{font-size:11px}
+        .link-box{width:100%;justify-content:space-between}
+        .link-box code{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="side">
+        <div class="brand">
+          <span class="mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+          </span>
+          <span>Docme<small>FOR IMMIGRATION CONSULTANTS</small></span>
+        </div>
+        <div class="clients">
+          <h4>Active client</h4>
+          <button class="client-chip" type="button" data-goto="profile">
+            <span class="avatar">HS</span>
+            <span><span class="who">Harpreet Singh</span><br /><span class="what">Study permit · Punjab → Canada</span></span>
+            <span class="dot" aria-hidden="true"></span>
+          </button>
+          <div class="ghost"><span class="avatar dim">+</span><span>Add next client…</span></div>
+        </div>
+        <p class="note">Demo build. Every name, number and document on this page is fictional sample data.</p>
+      </aside>
+
+      <main class="main">
+        <div class="toolbar">
+          <span class="sample-badge">SAMPLE DATA — FICTIONAL CLIENT</span>
+          <div class="tabs" role="tablist" aria-label="Demo views">
+            <button role="tab" id="tab-profile" aria-selected="true" data-view="profile">Client profile</button>
+            <button role="tab" id="tab-upload" aria-selected="false" data-view="upload">Client upload</button>
+            <button role="tab" id="tab-flags" aria-selected="false" data-view="flags">Flags <span class="count" id="flag-count">5</span></button>
+          </div>
+        </div>
+
+        <div class="steps" aria-label="How it works">
+          <div class="step"><span class="n">1</span><div><b>You send one link</b><span>The client gets a personal upload link — no account, no app.</span></div></div>
+          <div class="step"><span class="n">2</span><div><b>AI reads every document</b><span>It recognizes each file, extracts the details, and cross-checks them against each other.</span></div></div>
+          <div class="step"><span class="n">3</span><div><b>You see the whole person</b><span>One profile with the timeline, family, funds — and every problem flagged before you file.</span></div></div>
+        </div>
+
+        <!-- ================= PROFILE ================= -->
+        <section class="view active" id="view-profile" aria-labelledby="tab-profile">
+          <div class="hero">
+            <span class="avatar" aria-hidden="true">HS</span>
+            <div>
+              <h1>Harpreet Singh</h1>
+              <p class="sub">Study permit · Ludhiana, Punjab, India → Canada · Case #HS-2481 · Sample data</p>
+              <div class="chips">
+                <span class="chip">Age 24</span>
+                <span class="chip">B.Com, Panjab University</span>
+                <span class="chip">IELTS 6.5</span>
+                <span class="chip warn" id="hero-issues">⚠ 5 flags need review</span>
+              </div>
+            </div>
+            <div class="readiness">
+              <div class="ring" role="img" aria-label="File readiness 62 percent">
+                <svg width="92" height="92" viewBox="0 0 92 92">
+                  <circle cx="46" cy="46" r="40" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="9"/>
+                  <circle id="ring-arc" cx="46" cy="46" r="40" fill="none" stroke="#0e9f8a" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="95.5"/>
+                </svg>
+                <span class="pct num" id="ring-pct">62%</span>
+              </div>
+              <p>File readiness<br /><b id="readiness-note">Not ready to file</b></p>
+            </div>
+          </div>
+
+          <div class="grid cols-2 mt">
+            <div class="card">
+              <h3>Identity <span class="tag sample">Sample</span></h3>
+              <dl class="kv">
+                <div><dt>Full name</dt><dd>Harpreet Singh</dd></div>
+                <div><dt>Date of birth</dt><dd class="num">14 Mar 2002<small>Age 24 · matches passport &amp; Aadhaar</small></dd></div>
+                <div><dt>Father</dt><dd>Gurdev Singh<small>Farmer, Ludhiana</small></dd></div>
+                <div><dt>Mother</dt><dd>Balwinder Kaur<small>Homemaker</small></dd></div>
+                <div><dt>Passport</dt><dd class="num">X•••4821<small>Issued 2023 · expires 2033</small></dd></div>
+                <div><dt>Address</dt><dd>Village Gill, Ludhiana<small>Punjab, India</small></dd></div>
+              </dl>
+            </div>
+
+            <div class="card">
+              <h3>Name across documents <span class="tag sample">Sample</span></h3>
+              <table>
+                <thead><tr><th>Document</th><th>Name as printed</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td>Passport</td><td><b>Harpreet Singh</b></td><td><span class="pill ok">Match</span></td></tr>
+                  <tr><td>Aadhaar card</td><td><b>Harpreet Singh</b></td><td><span class="pill ok">Match</span></td></tr>
+                  <tr><td>Matric certificate</td><td><b>Harpreet <span class="strike">Sing</span></b></td><td><span class="pill bad">Mismatch</span></td></tr>
+                  <tr><td>IELTS report</td><td><b>Harpreet S.</b></td><td><span class="pill warn">Shortened</span></td></tr>
+                  <tr><td>Bank statement</td><td><b>Gurdev Singh</b></td><td><span class="pill bad">Father’s account</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card mt">
+            <h3>Life timeline — study, work &amp; gaps <span class="tag sample">Sample</span></h3>
+            <div class="tl">
+              <div class="tl-row">
+                <div class="lbl">School<small>Matric 2018 · +2 Commerce 2020</small></div>
+                <div class="tl-track"><div class="tl-bar edu" style="left:16.7%;width:33.3%">School</div></div>
+              </div>
+              <div class="tl-row">
+                <div class="lbl">B.Com<small>Panjab University, 2020–2023</small></div>
+                <div class="tl-track"><div class="tl-bar edu" style="left:50%;width:25%">B.Com</div></div>
+              </div>
+              <div class="tl-row">
+                <div class="lbl">Sales assistant<small>Retail store, Ludhiana</small></div>
+                <div class="tl-track"><div class="tl-bar work" style="left:75%;width:8.3%">2023</div></div>
+              </div>
+              <div class="tl-row">
+                <div class="lbl" style="color:var(--amber)">Gap — unexplained<small>Jan – Aug 2024 · 8 months</small></div>
+                <div class="tl-track"><div class="tl-bar gap" style="left:83.3%;width:6.9%">GAP</div></div>
+              </div>
+              <div class="tl-row">
+                <div class="lbl">Accounts assistant<small>CA firm, Ludhiana · current</small></div>
+                <div class="tl-track"><div class="tl-bar work" style="left:90.2%;width:9.8%">Now</div></div>
+              </div>
+              <div class="tl-years"><span></span><div class="scale">
+                <span style="left:0%">2014</span><span style="left:16.7%">2016</span><span style="left:33.3%">2018</span><span style="left:50%">2020</span><span style="left:66.7%">2022</span><span style="left:83.3%">2024</span><span style="left:100%">2026</span>
+              </div></div>
+            </div>
+            <p class="tl-note"><b>8-month gap (Jan–Aug 2024)</b> between the sales job and the accounts job, with nothing in the documents explaining it. An officer will ask — get the explanation (course, family work, job search) into the SOP before filing.</p>
+          </div>
+
+          <div class="grid cols-3 mt">
+            <div class="card">
+              <h3>Family structure <span class="tag sample">Sample</span></h3>
+              <div class="family">
+                <div class="fam"><span class="avatar">GS</span><div><b>Gurdev Singh</b><span>Farmer · sponsor</span></div><span class="rel">Father</span></div>
+                <div class="fam"><span class="avatar">BK</span><div><b>Balwinder Kaur</b><span>Homemaker</span></div><span class="rel">Mother</span></div>
+                <div class="fam"><span class="avatar">SK</span><div><b>Simran Kaur</b><span>School teacher, Ludhiana</span></div><span class="rel">Sister</span></div>
+                <div class="fam"><span class="avatar">HS</span><div><b>Harpreet Singh</b><span>Applicant · unmarried</span></div><span class="rel">Applicant</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Funds <span class="tag sample">Sample</span></h3>
+              <div class="funds">
+                <div class="fund"><div><b>GIC certificate</b><span>Applicant’s name · verified</span></div><div class="amt num">CAD 20,635</div></div>
+                <div class="fund"><div><b>First-year tuition</b><span>Paid · college receipt on file</span></div><div class="amt num">CAD 16,900</div></div>
+                <div class="fund"><div><b>Bank balance</b><span>Father’s account — see flag</span></div><div class="amt num">₹18.4 lakh<small>≈ CAD 29,500</small></div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>English — IELTS <span class="tag sample">Sample</span></h3>
+              <div class="bands">
+                <div class="band"><div class="score num">7.0</div><div class="name">Listening</div></div>
+                <div class="band"><div class="score num">6.5</div><div class="name">Reading</div></div>
+                <div class="band"><div class="score num">6.0</div><div class="name">Writing</div></div>
+                <div class="band"><div class="score num">6.5</div><div class="name">Speaking</div></div>
+              </div>
+              <div class="ielts-meta">
+                <span class="overall">Overall <b class="num">6.5</b></span>
+                <span class="pill bad">Expired 18 Oct 2026</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= UPLOAD ================= -->
+        <section class="view" id="view-upload" aria-labelledby="tab-upload">
+          <div class="link-card">
+            <div>
+              <b>Upload link sent to Harpreet</b>
+              <span>He opens it on his phone and uploads photos or scans — no account needed. Sample data.</span>
+            </div>
+            <div class="link-box">
+              <code>docme.demo/u/HS-2481</code>
+              <button class="btn small" id="copy-link" type="button">Copy for WhatsApp</button>
+            </div>
+          </div>
+
+          <div class="upload-grid">
+            <div class="card">
+              <div class="progress-head">
+                <b>Required documents</b>
+                <span id="doc-progress-label">5 verified · 3 flagged · 1 missing</span>
+              </div>
+              <div class="bar" aria-hidden="true"><i id="doc-bar" style="width:56%"></i></div>
+              <div class="doc-list" id="doc-list"></div>
+              <p style="margin:14px 0 0;font-size:13px;color:var(--muted)">Tap any document to watch the AI read it. The SOP is still missing — simulate the client uploading it.</p>
+            </div>
+
+            <div class="card reader" id="reader">
+              <h3>AI document reader <span class="tag sample">Sample</span></h3>
+              <div class="scan-stage" id="scan-stage">
+                <div class="doc-name" id="scan-name">Passport — Harpreet Singh</div>
+                <div class="scan-lines" aria-hidden="true">
+                  <i style="width:82%"></i><i style="width:64%"></i><i style="width:74%"></i><i style="width:48%"></i>
+                </div>
+                <div class="scan-status" id="scan-status">Recognized: Indian passport · confidence 99%</div>
+              </div>
+              <div class="extract" id="extract"></div>
+              <div id="verdict"></div>
+              <div class="actions" id="reader-actions"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= FLAGS ================= -->
+        <section class="view" id="view-flags" aria-labelledby="tab-flags">
+          <div class="flags-head">
+            <div>
+              <h2>Flags for consultant review</h2>
+              <p>Everything the AI found by reading the documents against each other — the mistakes that cause refusals, caught before filing. Sample data.</p>
+            </div>
+            <div class="decides">AI flags. The consultant decides. Nothing is sent to the client without your approval.</div>
+          </div>
+          <div id="flag-list"></div>
+        </section>
+
+        <footer>Docme demo · All names, numbers and documents are fictional sample data · Built to be hosted as a static page (e.g. GitHub Pages)</footer>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      var ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>';
+
+      var DOCS = [
+        { id:"passport", name:"Passport", file:"passport_scan.pdf", status:"verified",
+          recognized:"Indian passport · confidence 99%",
+          fields:[["Name","Harpreet Singh"],["Date of birth","14 Mar 2002"],["Passport no.","X•••4821"],["Expiry","09 Jun 2033"]],
+          verdict:["ok","Verified","Name and date of birth match the Aadhaar card. Valid well past the planned study period."] },
+        { id:"matric", name:"Matric certificate (10th)", file:"matric_certificate.jpg", status:"flagged",
+          recognized:"PSEB matric certificate · confidence 97%",
+          fields:[["Name on certificate","Harpreet Sing"],["Father’s name","Gurdev Singh"],["Year","2018"],["Result","Pass · 78%"]],
+          verdict:["bad","Flagged — name mismatch","The certificate spells the name “Harpreet Sing” — the final “h” is missing versus the passport. This needs a correction or a same-person affidavit before filing."] },
+        { id:"plus2", name:"+2 certificate (12th)", file:"plus2_certificate.jpg", status:"verified",
+          recognized:"PSEB +2 certificate, Commerce · confidence 98%",
+          fields:[["Name","Harpreet Singh"],["Stream","Commerce"],["Year","2020"],["Result","Pass · 82%"]],
+          verdict:["ok","Verified","Name matches the passport. Commerce stream supports the B.Com and the chosen program."] },
+        { id:"ielts", name:"IELTS test report", file:"ielts_report.pdf", status:"flagged",
+          recognized:"IELTS General Training report · confidence 99%",
+          fields:[["Name","Harpreet S."],["Overall band","6.5"],["Test date","18 Oct 2024"],["Valid until","18 Oct 2026"]],
+          verdict:["bad","Flagged — expired","IELTS results are valid for 2 years. This report expired on 18 Oct 2026, so it cannot be used. The client needs a fresh test before filing."] },
+        { id:"bank", name:"Bank statement (6 months)", file:"bank_statement.pdf", status:"flagged",
+          recognized:"Bank statement · confidence 96%",
+          fields:[["Account holder","Gurdev Singh"],["Balance","₹18,40,000"],["Large deposit","₹9,00,000 on 28 Nov 2026"],["Statement period","Jun – Dec 2026"]],
+          verdict:["bad","Flagged — wrong person’s statement","This statement belongs to the father, Gurdev Singh — not the applicant. If he is the sponsor, that is fine, but the file needs his sponsorship declaration. Also note: ₹9 lakh landed 12 days before the statement was printed, which an officer may read as borrowed funds."] },
+        { id:"gic", name:"GIC certificate", file:"gic_certificate.pdf", status:"verified",
+          recognized:"GIC certificate · confidence 99%",
+          fields:[["Name","Harpreet Singh"],["Amount","CAD 20,635"],["Issued","02 Dec 2026"]],
+          verdict:["ok","Verified","In the applicant’s own name and meets the living-expenses requirement."] },
+        { id:"aadhaar", name:"Aadhaar card", file:"aadhaar.jpg", status:"verified",
+          recognized:"Aadhaar card · confidence 98%",
+          fields:[["Name","Harpreet Singh"],["Date of birth","14 Mar 2002"],["Address","Village Gill, Ludhiana"]],
+          verdict:["ok","Verified","Name, date of birth and address all agree with the passport."] },
+        { id:"photo", name:"Passport photos", file:"photo.jpg", status:"verified",
+          recognized:"Passport-size photograph · confidence 95%",
+          fields:[["Size","35 × 45 mm"],["Background","White"],["Taken","Nov 2026"]],
+          verdict:["ok","Verified","Meets size and background requirements, taken within the last 6 months."] },
+        { id:"sop", name:"Statement of purpose (SOP)", file:null, status:"missing",
+          recognized:"Not uploaded yet",
+          fields:[],
+          verdict:["warn","Missing","The client has not uploaded the SOP. It must also explain the 8-month gap in 2024 — the reminder to the client can say so."] }
+      ];
+
+      var FLAGS = [
+        { sev:"high", mark:"!", title:"Name mismatch — matric certificate",
+          body:"Passport and Aadhaar say “Harpreet Singh”; the matric certificate says “Harpreet Sing”. Officers treat unexplained name differences as a credibility problem.",
+          action:"Ask the client for a corrected certificate from PSEB, or prepare a same-person affidavit.",
+          src:"Source: matric_certificate.jpg vs passport_scan.pdf" },
+        { sev:"high", mark:"!", title:"IELTS report expired",
+          body:"Test taken 18 Oct 2024, valid until 18 Oct 2026. Filing with an expired report risks refusal on language grounds alone.",
+          action:"Book a fresh IELTS General test now; hold filing until the new report arrives.",
+          src:"Source: ielts_report.pdf" },
+        { sev:"high", mark:"!", title:"Bank statement is the father’s — and ₹9 lakh just landed",
+          body:"The statement is in Gurdev Singh’s name, not the applicant’s. A ₹9,00,000 deposit arrived 12 days before the statement date, which can look like borrowed “show money”.",
+          action:"Add the father’s sponsorship declaration and proof of where the ₹9 lakh came from (e.g. crop sale, land papers), or wait for a cleaner 4–6 month history.",
+          src:"Source: bank_statement.pdf" },
+        { sev:"med", mark:"?", title:"8-month gap in the timeline (Jan–Aug 2024)",
+          body:"No study or job covers Jan–Aug 2024, between the sales job and the accounts job. Unexplained gaps invite questions about what the applicant was doing.",
+          action:"Get the explanation from the client and address it directly in the SOP.",
+          src:"Source: work history built from experience letters" },
+        { sev:"med", mark:"?", title:"SOP not uploaded",
+          body:"The statement of purpose is the only required document still missing. It also has to cover the 2024 gap and the program choice.",
+          action:"Send the client a reminder — one tap below drafts it in English and Punjabi.",
+          src:"Source: upload checklist" }
+      ];
+
+      var selectedId = "passport";
+      var scanning = false;
+      var reviewed = {};
+
+      function $(id){ return document.getElementById(id); }
+      function toast(msg){
+        var t = $("toast"); t.textContent = msg; t.classList.add("show");
+        clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+      }
+      function docById(id){ for (var i=0;i<DOCS.length;i++) if (DOCS[i].id===id) return DOCS[i]; }
+      function pill(status){
+        if (status==="verified") return '<span class="pill ok">Verified</span>';
+        if (status==="flagged") return '<span class="pill bad">Flagged</span>';
+        if (status==="requested") return '<span class="pill warn">Re-upload asked</span>';
+        return '<span class="pill warn">Missing</span>';
+      }
+
+      function renderDocs(){
+        var html = "";
+        DOCS.forEach(function(d){
+          html += '<button type="button" class="doc '+d.status+(d.id===selectedId?" selected":"")+'" data-doc="'+d.id+'">'
+            + '<span class="ic">'+ICON+'</span>'
+            + '<span><b>'+d.name+'</b><span class="meta">'+(d.file ? d.file : "Not uploaded yet")+'</span></span>'
+            + '<span class="right">'+pill(d.status)+'</span></button>';
+        });
+        $("doc-list").innerHTML = html;
+        var v=0,f=0,m=0;
+        DOCS.forEach(function(d){ if(d.status==="verified")v++; else if(d.status==="flagged")f++; else m++; });
+        $("doc-progress-label").textContent = v+" verified · "+f+" flagged · "+m+" missing";
+        $("doc-bar").style.width = Math.round(v/DOCS.length*100)+"%";
+        var btns = document.querySelectorAll("[data-doc]");
+        btns.forEach(function(b){ b.addEventListener("click", function(){ scanDoc(b.getAttribute("data-doc")); }); });
+      }
+
+      function renderReader(d){
+        $("scan-name").textContent = d.file ? d.name+" — "+d.file : d.name;
+        $("scan-status").textContent = "Recognized: "+d.recognized;
+        var ex = "";
+        if (d.fields.length){
+          ex = "<h4>What the AI extracted</h4><table><tbody>";
+          d.fields.forEach(function(f){ ex += "<tr><td>"+f[0]+"</td><td><b>"+f[1]+"</b></td></tr>"; });
+          ex += "</tbody></table>";
+        }
+        $("extract").innerHTML = ex;
+        $("verdict").innerHTML = '<div class="verdict '+d.verdict[0]+'"><b>'+d.verdict[1]+'</b>'+d.verdict[2]+"</div>";
+        var acts = "";
+        if (d.status==="flagged") acts += '<button class="btn small" type="button" id="act-reupload">Ask client to fix / re-upload</button>';
+        if (d.status==="missing") acts += '<button class="btn small" type="button" id="act-simulate">Simulate client uploading SOP</button>'
+          + '<button class="btn small secondary" type="button" id="act-remind">Send reminder</button>';
+        if (d.status==="requested") acts += '<span class="pill warn">Re-upload requested — waiting on client</span>';
+        $("reader-actions").innerHTML = acts;
+        var r = $("act-reupload");
+        if (r) r.addEventListener("click", function(){
+          d.status = "requested"; renderDocs(); renderReader(d);
+          toast("Message drafted for Harpreet — you approve it before it sends.");
+        });
+        var s = $("act-simulate");
+        if (s) s.addEventListener("click", function(){
+          d.file = "sop_harpreet.pdf"; d.status = "verified";
+          d.recognized = "Statement of purpose · confidence 94%";
+          d.fields = [["Program","Business Administration diploma"],["College","Named in SOP"],["Mentions 2024 gap","No — not addressed"]];
+          d.verdict = ["warn","Uploaded — one thing to fix","The SOP is in, but it never explains the Jan–Aug 2024 gap. Ask the client to add a short paragraph before filing."];
+          scanDoc(d.id, true);
+          setReadiness(71, "Closer — flags remain");
+          toast("SOP received and read by the AI. File readiness updated.");
+        });
+        var rm = $("act-remind");
+        if (rm) rm.addEventListener("click", function(){ toast("Reminder drafted in English + Punjabi — you approve it before it sends."); });
+      }
+
+      function scanDoc(id, instant){
+        if (scanning) return;
+        selectedId = id;
+        var d = docById(id);
+        renderDocs();
+        if (!d.file || instant){ renderReader(d); return; }
+        scanning = true;
+        var stage = $("scan-stage");
+        stage.classList.add("scanning");
+        $("scan-name").textContent = d.name+" — "+d.file;
+        $("extract").innerHTML = ""; $("verdict").innerHTML = ""; $("reader-actions").innerHTML = "";
+        var steps = ["Reading document…","Recognizing document type…","Extracting names, dates, amounts…","Cross-checking against the other documents…"];
+        var i = 0;
+        $("scan-status").textContent = steps[0];
+        var iv = setInterval(function(){
+          i++;
+          if (i < steps.length){ $("scan-status").textContent = steps[i]; }
+          else {
+            clearInterval(iv);
+            stage.classList.remove("scanning");
+            scanning = false;
+            renderReader(d);
+          }
+        }, 420);
+      }
+
+      function setReadiness(pct, note){
+        $("ring-pct").textContent = pct+"%";
+        $("ring-arc").style.strokeDashoffset = (251.3*(1-pct/100)).toFixed(1);
+        $("readiness-note").textContent = note;
+      }
+
+      function renderFlags(){
+        var html = "";
+        FLAGS.forEach(function(f, idx){
+          var done = reviewed[idx];
+          html += '<article class="flag'+(done?" reviewed":"")+'">'
+            + '<span class="sev '+f.sev+'" aria-hidden="true">'+f.mark+'</span>'
+            + '<div><h3>'+f.title+' <span class="pill '+(f.sev==="high"?"bad":"warn")+'">'+(f.sev==="high"?"High":"Medium")+'</span>'
+            + (done?' <span class="pill ok">Reviewed</span>':'')+'</h3>'
+            + '<p>'+f.body+'</p>'
+            + '<div class="action"><b>Suggested action:</b> '+f.action+'</div>'
+            + '<div class="src">'+f.src+' · Sample data</div></div>'
+            + '<div class="flag-actions">'
+            + '<button class="btn small secondary" type="button" data-review="'+idx+'">'+(done?"Undo review":"Mark reviewed")+'</button>'
+            + '<button class="btn small" type="button" data-ask="'+idx+'">Message client</button>'
+            + '</div></article>';
+        });
+        $("flag-list").innerHTML = html;
+        var open = FLAGS.length - Object.keys(reviewed).filter(function(k){return reviewed[k];}).length;
+        $("flag-count").textContent = open;
+        $("hero-issues").textContent = open===0 ? "✓ All flags reviewed" : "⚠ "+open+" flag"+(open===1?"":"s")+" need review";
+        document.querySelectorAll("[data-review]").forEach(function(b){
+          b.addEventListener("click", function(){
+            var i = b.getAttribute("data-review");
+            reviewed[i] = !reviewed[i]; renderFlags();
+          });
+        });
+        document.querySelectorAll("[data-ask]").forEach(function(b){
+          b.addEventListener("click", function(){ toast("Message drafted for Harpreet — you approve it before it sends."); });
+        });
+      }
+
+      function showView(name){
+        document.querySelectorAll(".tabs [data-view]").forEach(function(t){
+          t.setAttribute("aria-selected", t.getAttribute("data-view")===name ? "true" : "false");
+        });
+        document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+        $("view-"+name).classList.add("active");
+        window.scrollTo({top:0, behavior:"smooth"});
+      }
+      document.querySelectorAll(".tabs [data-view]").forEach(function(t){
+        t.addEventListener("click", function(){ showView(t.getAttribute("data-view")); });
+      });
+      document.querySelectorAll("[data-goto]").forEach(function(b){
+        b.addEventListener("click", function(){ showView(b.getAttribute("data-goto")); });
+      });
+
+      $("copy-link").addEventListener("click", function(){
+        var link = "docme.demo/u/HS-2481";
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(link).then(function(){ toast("Upload link copied — send it to the client on WhatsApp or email."); },
+            function(){ toast("Link: "+link); });
+        } else { toast("Link: "+link); }
+      });
+
+      renderDocs();
+      renderReader(docById("passport"));
+      renderFlags();
+    </script>
+  </body>
+</html>
